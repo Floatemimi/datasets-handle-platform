@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Metric 详情: {{ metric_name }}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 20px; background-color: #f0f2f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .header h1 { margin: 0 0 8px 0; color: #1a1a1a; }
+        .header p { margin: 0; color: #666; font-size: 14px; }
+
+        /* 过滤器样式 */
+        .filter-bar { display: flex; gap: 10px; align-items: center; }
+        .filter-bar input { flex: 1; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+        .filter-bar button { padding: 8px 20px; background: #1677ff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .filter-bar button:hover { background: #4096ff; }
+        .filter-hint { font-size: 12px; color: #999; margin-top: 8px; }
+        .active-filters { margin-top: 10px; font-size: 13px; color: #333; }
+        .active-filters span { background: #e6f4ff; color: #1677ff; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+
+        /* JSON 查看器样式 */
+        #json-renderer { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 10px; }
+    </style>
+    <!-- 引入 JSON 查看器组件 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alenaksu/json-viewer@2.0.1/dist/json-viewer.bundle.css">
+    <script src="https://cdn.jsdelivr.net/npm/@alenaksu/json-viewer@2.0.1/dist/json-viewer.bundle.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部信息 -->
+        <div class="card header">
+            <h1 id="metric-name">{{ metric_name }}</h1>
+            <p id="metric-desc">加载中...</p>
+        </div>
+
+        <!-- 过滤器操作区 -->
+        <div class="card">
+            <div class="filter-bar">
+                <input type="text" id="filter-input" placeholder="输入过滤条件，例如: uploader:张三,city:北京">
+                <button onclick="applyFilter()">筛选</button>
+                <button onclick="clearFilter()" style="background: #fff; color: #333; border: 1px solid #d9d9d9;">重置</button>
+            </div>
+            <div class="filter-hint">支持多条件逗号分隔，格式: 字段名:值</div>
+            <div id="active-filters" class="active-filters" style="display:none;">当前筛选: </div>
+        </div>
+
+        <!-- 数据展示区 -->
+        <json-viewer id="json-renderer"></json-viewer>
+    </div>
+
+    <script>
+        const metricName = "{{ metric_name }}";
+        let currentFilters = '';
+
+        // 获取 URL 中已有的 filters 参数 (支持页面刷新保持状态)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('filters')) {
+            currentFilters = urlParams.get('filters');
+            document.getElementById('filter-input').value = currentFilters;
+        }
+
+        function fetchData(filters = '') {
+            const url = `/metrics/${metricName}${filters ? '?filters=' + encodeURIComponent(filters) : ''}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(result => {
+                    // 渲染基础信息
+                    document.getElementById('metric-name').innerText = result.name || metricName;
+                    document.getElementById('metric-desc').innerText = result.description || '';
+
+                    // 渲染已使用的过滤器标签
+                    const activeDiv = document.getElementById('active-filters');
+                    if (result.filters_used && Object.keys(result.filters_used).length > 0) {
+                        activeDiv.style.display = 'block';
+                        activeDiv.innerHTML = '当前筛选: ' + Object.entries(result.filters_used)
+                            .map(([k, v]) => `<span>${k}: ${v}</span>`).join(' ');
+                    } else {
+                        activeDiv.style.display = 'none';
+                    }
+
+                    // 渲染 JSON 数据
+                    const viewer = document.getElementById('json-renderer');
+                    viewer.data = result;
+                })
+                .catch(error => {
+                    console.error('Error fetching metric:', error);
+                    document.getElementById('metric-desc').innerText = '加载失败';
+                });
+        }
+
+        function applyFilter() {
+            const inputVal = document.getElementById('filter-input').value.trim();
+            currentFilters = inputVal;
+            // 更新浏览器 URL (不刷新页面)
+            const newUrl = window.location.pathname + (inputVal ? '?filters=' + encodeURIComponent(inputVal) : '');
+            window.history.pushState({}, '', newUrl);
+            fetchData(currentFilters);
+        }
+
+        function clearFilter() {
+            document.getElementById('filter-input').value = '';
+            currentFilters = '';
+            window.history.pushState({}, '', window.location.pathname);
+            fetchData();
+        }
+
+        // 监听回车键触发筛选
+        document.getElementById('filter-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyFilter();
+            }
+        });
+
+        // 初始化加载
+        fetchData(currentFilters);
+    </script>
+</body>
+</html>

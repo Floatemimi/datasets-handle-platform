@@ -1,0 +1,117 @@
+{
+  "avg_file_size_by_uploader": {
+    "description": "已通过审核素材各上传人平均文件大小(MB)",
+    "data": [
+      {
+        "uploader": "  李四 ",
+        "avg_size_bytes": 571.2
+      },
+      {
+        "uploader": "  赵六 ",
+        "avg_size_bytes": 572.3
+      },
+      {
+        "uploader": "刘八",
+        "avg_size_bytes": 363.49
+      },
+      {
+        "uploader": "吴十",
+        "avg_size_bytes": 573.0
+      },
+      {
+        "uploader": "周九",
+        "avg_size_bytes": 335.29
+      },
+      {
+        "uploader": "张三",
+        "avg_size_bytes": 99.78
+      },
+      {
+        "uploader": "李四",
+        "avg_size_bytes": 189.86
+      },
+      {
+        "uploader": "王五",
+        "avg_size_bytes": 256.23
+      },
+      {
+        "uploader": "赵六",
+        "avg_size_bytes": 569.63
+      },
+      {
+        "uploader": "陈七",
+        "avg_size_bytes": 404.36
+      }
+    ]
+  },
+  "top5_tags": {
+    "description": "素材数量最多的前5个标签",
+    "data": [
+      {
+        "tags": "促销",
+        "cnt": 5
+      },
+      {
+        "tags": "搞笑",
+        "cnt": 4
+      },
+      {
+        "tags": "测评",
+        "cnt": 3
+      },
+      {
+        "tags": "['搞笑']",
+        "cnt": 3
+      },
+      {
+        "tags": "节日",
+        "cnt": 2
+      }
+    ]
+  },
+  "avg_duration_by_city": {
+    "description": "各城市素材平均视频时长(秒)，业务意义：了解不同地区创作者的内容偏好",
+    "data": [
+      {
+        "city": "",
+        "avg_duration": 116.5
+      },
+      {
+        "city": "上海",
+        "avg_duration": 102.33333333333333
+      },
+      {
+        "city": "北京",
+        "avg_duration": 92.66666666666667
+      },
+      {
+        "city": "广州",
+        "avg_duration": 23.0
+      },
+      {
+        "city": "成都",
+        "avg_duration": 96.0
+      },
+      {
+        "city": "未知",
+        "avg_duration": 84.5
+      },
+      {
+        "city": "杭州",
+        "avg_duration": 110.0
+      },
+      {
+        "city": "武汉",
+        "avg_duration": 161.0
+      },
+      {
+        "city": "深圳",
+        "avg_duration": 58.0
+      },
+      {
+        "city": "西安",
+        "avg_duration": 31.333333333333332
+      }
+    ]
+  }
+}

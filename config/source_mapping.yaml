@@ -1,0 +1,114 @@
+# 标准字段定义（所有数据源最终统一的字段集合）
+standard_columns:
+  - asset_id
+  - title
+  - uploader
+  - uploaded_at
+  - file_size_bytes   # 统一为字节整数
+  - review_status     # 统一为英文小写: pending/approved/rejected
+  - tags              # 逗号分隔
+  - city
+  - platform        # 额外字段
+  - resolution      # 额外字段
+  - duration_sec    # 额外字段
+  - spend           # 额外字段
+  -
+sources:
+  - name: assets_1
+    file: data/assets-1.csv
+    mapping:
+      素材编号: asset_id
+      标题: title
+      上传人: uploader
+      上传日期: uploaded_at
+      "文件大小(MB)": file_size_bytes
+      审核状态: review_status
+      标签: tags
+      所在城市: city
+    transforms:
+      file_size_bytes:
+        expr: "df['file_size_bytes'].astype(str).str.extract(r'(\\d+\\.?\\d*)').astype(float).mul(1048576).astype(int)"
+      review_status:
+        map:
+          已通过: approved
+          待审核: pending
+          已拒绝: rejected
+      uploaded_at:
+        # 表达式方式：调用 pandas 的 to_datetime，会自动推断格式
+        expr: "pd.to_datetime(df['uploaded_at']).dt.strftime('%Y-%m-%d %H:%M:%S')"
+
+  - name: assets_2
+    file: data/assets-2.csv
+    mapping:
+      asset_id: asset_id
+      title: title
+      uploader: uploader
+      uploaded_at: uploaded_at
+      file_size_bytes: file_size_bytes   # 已是bytes
+      status: review_status
+      tags: tags
+      city: city
+      platform: platform
+      resolution: resolution
+    transforms:
+      review_status:
+        map:
+          approved: approved
+          pending: pending
+          rejected: rejected
+      uploaded_at:
+        # 表达式方式：调用 pandas 的 to_datetime，会自动推断格式
+        expr: "pd.to_datetime(df['uploaded_at']).dt.strftime('%Y-%m-%d %H:%M:%S')"
+
+  - name: assets_3
+    file: data/assets-3.csv
+    mapping:
+      ID: asset_id
+      素材title: title
+      上传者: uploader
+      timestamp: uploaded_at
+      size: file_size_bytes
+      review_status: review_status
+      tags: tags
+      城市: city
+      投放平台: platform
+      duration_sec: duration_sec
+    transforms:
+      # size 列根据 size_unit 转换
+      file_size_bytes:
+        apply_type: row
+        custom: |
+          def convert(row):
+              unit = str(row['size_unit']).upper().strip()
+              size_val = row['file_size_bytes']
+              # 转换为数字
+              try:
+                  s = float(size_val)
+              except (ValueError, TypeError):
+                  return 0
+              if unit == 'KB':
+                  return int(s * 1024)
+              elif unit == 'MB':
+                  return int(s * 1048576)
+              elif unit == 'GB':
+                  return int(s * 1073741824)
+              elif unit == 'B' or unit == '':
+                  return int(s)
+              else:
+                return int(s)
+      review_status:
+        map:
+          已通过: approved
+          待审核: pending
+          已拒绝: rejected
+          Approved: approved
+          Pending: pending
+          Rejected: rejected
+          pending: pending
+          approved: approved
+          rejected: rejected
+          通过: approved
+          PENDING: pending
+          APPROVED: approved
+      uploaded_at:
+        expr: "pd.to_datetime(df['uploaded_at'], unit='s', errors='coerce').dt.strftime('%Y-%m-%d %H:%M:%S')"

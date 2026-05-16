@@ -1,0 +1,41 @@
+metrics:
+  - name: avg_file_size_by_uploader
+    description: 已通过审核素材各上传人平均文件大小(MB)
+    source: dwd_assets
+    filters:
+      - field: review_status
+        op: eq
+        value: approved
+    group_by:
+      - uploader
+    aggregation:
+      func: avg
+      field: file_size_bytes
+      output_name: avg_size_bytes
+    post_transform: "round(avg_size_bytes / 1048576, 2)"
+
+  - name: top5_tags
+    description: 素材数量最多的前5个标签
+    source: dwd_assets
+    filters: []
+    group_by:
+      - tags
+    aggregation:
+      func: count
+      field: asset_id
+      output_name: cnt
+    order_by:
+      - field: cnt
+        direction: desc
+    limit: 5
+
+  - name: avg_duration_by_city
+    description: 各城市素材平均视频时长(秒)，业务意义：了解不同地区创作者的内容偏好
+    source: dwd_assets
+    filters: []
+    group_by:
+      - city
+    aggregation:
+      func: avg
+      field: duration_sec
+      output_name: avg_duration
